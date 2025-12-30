@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Prendre un rendez-vous</title>
+
+  <style>
+    :root{
+      --primary: #0b6cf3;
+      --accent: #00c49a;
+      --card-bg: rgba(255,255,255,0.95);
+      --glass-bg: rgba(255,255,255,0.06);
+    }
+
+    /* page background + overlay flou */
+    body{
+      margin:0;
+      min-height:100vh;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background-image: linear-gradient(135deg, rgba(34, 132, 213, 0.886), rgb(0, 150, 200)),
+                        url("cabinet.jpeg");
+      background-size: cover;
+      background-position: center;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+      color:#1f2937;
+      position:relative;
+    }
+
+    body::before{
+      content:"";
+      position:fixed;
+      inset:0;
+      background: rgba(0,0,0,0.45);
+      backdrop-filter: blur(6px);
+      z-index:0;
+    }
+
+    /* wrapper */
+    .card{
+      position:relative;
+      z-index:2;
+      width:100%;
+      max-width:1000px;
+      background: var(--card-bg);
+      border-radius:14px;
+      box-shadow: 0 12px 40px rgba(2,6,23,0.35);
+      display:flex;
+      gap:24px;
+      overflow:hidden;
+    }
+
+    /* left (calendrier) */
+    .left {
+      flex:1;
+      min-width:260px;
+      padding:28px;
+      background: linear-gradient(180deg, rgba(11,108,243,0.06), rgba(255,255,255,0));
+      display:flex;
+      flex-direction:column;
+      justify-content:flex-start;
+    }
+
+    .left h3{
+      margin:0 0 12px 0;
+      color:var(--primary);
+      font-size:18px;
+    }
+
+    .date-input{
+      display:flex;
+      gap:12px;
+      align-items:center;
+    }
+
+    input[type="date"]{
+      width:100%;
+      padding:12px 14px;
+      border-radius:10px;
+      border:1px solid rgba(15,23,42,0.08);
+      font-size:15px;
+      background:white;
+      box-shadow: 0 6px 18px rgba(11,108,243,0.05) inset;
+      outline:none;
+    }
+
+    /* right (infos) */
+    .right{
+      flex:1.2;
+      padding:28px;
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+    }
+
+    .fields{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:12px 16px;
+    }
+
+    .fields .full {
+      grid-column: 1 / -1;
+    }
+
+    label{
+      font-size:13px;
+      font-weight:600;
+      color:#0f172a;
+      display:block;
+      margin-bottom:6px;
+    }
+
+    input[type="text"],
+    input[type="tel"],
+    input[type="time"],
+    select {
+      width:100%;
+      padding:11px 12px;
+      font-size:15px;
+      border-radius:9px;
+      border:1px solid rgba(15,23,42,0.08);
+      background: #fff;
+      outline:none;
+      transition:box-shadow .18s, border-color .18s;
+    }
+
+    input:focus, select:focus, input[type="date"]:focus{
+      border-color: var(--primary);
+      box-shadow: 0 6px 18px rgba(11,108,243,0.08);
+    }
+
+    .actions{
+      display:flex;
+      gap:12px;
+      align-items:center;
+      margin-top:16px;
+    }
+
+    .btn{
+      flex:1;
+      padding:12px 14px;
+      border-radius:10px;
+      border:none;
+      cursor:pointer;
+      font-weight:700;
+      color:white;
+      background: linear-gradient(90deg,var(--primary), #005fcc);
+      box-shadow:0 8px 20px rgba(3,84,162,0.18);
+      transition: transform .12s ease, box-shadow .12s ease;
+    }
+
+    .btn:hover{ transform: translateY(-2px); box-shadow:0 12px 26px rgba(3,84,162,0.22); }
+
+    .btn.secondary{
+      background:transparent;
+      color:var(--primary);
+      border:1px solid rgba(11,108,243,0.12);
+      box-shadow:none;
+      font-weight:600;
+    }
+
+    /* small note */
+    .note{
+      font-size:13px;
+      color:#475569;
+      margin-top:8px;
+    }
+
+    /* responsive */
+    @media (max-width:880px){
+      .card{ flex-direction:column; max-width:640px; }
+      .fields{ grid-template-columns: 1fr; }
+      .left{ order:2; }
+      .right{ order:1; }
+    }
+    .down-arrow {
+    position: fixed;       
+    bottom: 20px;          /* distance du bas */
+    right: 20px;           /* distance du côté droit */
+    font-size: 2rem;       /* taille de la flèche */
+    color: #00ff44;        /* couleur */
+    text-decoration: none; /* supprime le soulignement */
+    transition: transform 0.3s ease, color 0.3s ease; /* animation au survol */
+    z-index: 1000;         /* toujours au-dessus */
+}
+
+.down-arrow:hover {
+    color: #0056b3;                       
+    transform: translateY(5px);           /* petit mouvement vers le bas */
+    cursor: pointer;                       /* indique que c’est cliquable */
+}
+
+  </style>
+</head>
+<body>
+<a href="Cabinet dentaire.html" class="down-arrow" aria-label="Descendre">➜</a>
+
+  <div class="card" role="form">
+    <div class="left" aria-label="Sélection de la date">
+      <h3>Sélectionnez la date</h3>
+      <div class="date-input">
+        <input id="date" type="date" />
+      </div>
+
+      <p class="note">Choisissez la date à gauche. Ensuite remplissez les informations du patient à droite.</p>
+    </div>
+
+    <!-- right: infos client -->
+    <div class="right" aria-label="Informations du client">
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <h3 style="margin:0">Informations du client</h3>
+          <span style="font-size:13px;color:#334155">Rendez-vous rapide</span>
+        </div>
+
+        <div class="fields">
+          <div>
+            <label for="nom">Nom</label>
+            <input id="nom" type="text" placeholder="Nom" />
+          </div>
+
+          <div>
+            <label for="prenom">Prénom</label>
+            <input id="prenom" type="text" placeholder="Prénom" />
+          </div>
+
+          <div>
+            <label for="cin">CIN</label>
+            <input id="cin" type="text" placeholder="ex: AB123456" />
+          </div>
+
+          <div>
+            <label for="ville">Ville</label>
+            <input id="ville" type="text" placeholder="ex: Casablanca" />
+          </div>
+
+          <div class="full">
+            <label for="tel">Téléphone</label>
+            <input id="tel" type="tel" placeholder="06 12 34 56 78" />
+          </div>
+
+          <div>
+            <label for="heure">Heure</label>
+            <input id="heure" type="time" />
+          </div>
+
+          <div>
+            <label for="motif">Motif (optionnel)</label>
+            <select id="motif">
+              <option value="">-- Choisir --</option>
+              <option>Blanchiment dentaire</option>
+              <option>Soins dentaires</option>
+              <option>Alignement des dents par gouttière</option>
+              <option>Soins dentaires pour enfant</option>
+               <option>Couronnes, bridges et implants</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" onclick="submitForm()" type="button">Confirmer le rendez-vous</button>
+        <button class="btn secondary" onclick="resetForm()" type="button">Annuler</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // small helper: validate minimal fields
+  function submitForm(){
+    const date = document.getElementById('date').value;
+    const nom = document.getElementById('nom').value.trim();
+    const prenom = document.getElementById('prenom').value.trim();
+    const cin = document.getElementById('cin').value.trim();
+    const ville = document.getElementById('ville').value.trim();
+    const tel = document.getElementById('tel').value.trim();
+    const heure = document.getElementById('heure').value;
+    const motif = document.getElementById('motif').value;
+
+    if(!date) return alert('Veuillez choisir une date.');
+    if(!nom) return alert('Veuillez entrer le nom.');
+    if(!prenom) return alert('Veuillez entrer le prénom.');
+    if(!cin) return alert('Veuillez entrer le CIN.');
+    if(!ville) return alert('Veuillez entrer la ville.');
+    if(!tel) return alert('Veuillez entrer le téléphone.');
+    if(!heure) return alert('Veuillez choisir une heure.');
+
+    const confirmation = 
+      "✅ Rendez-vous confirmé :\n\n" +
+      "Date : " + date + "\n" +
+      "Heure : " + heure + "\n" +
+      "Nom : " + nom + " " + prenom + "\n" +
+      "CIN : " + cin + "\n" +
+      "Ville : " + ville + "\n" +
+      "Tel : " + tel + (motif ? ("\nMotif : " + motif) : "");
+
+    alert(confirmation);
+
+    // si tu veux envoyer au serveur: faire un fetch() ici vers ton script PHP/endpoint
+  }
+
+  function resetForm(){
+    if(confirm('Réinitialiser le formulaire ?')){
+      document.getElementById('date').value = '';
+      document.getElementById('nom').value = '';
+      document.getElementById('prenom').value = '';
+      document.getElementById('cin').value = '';
+      document.getElementById('ville').value = '';
+      document.getElementById('tel').value = '';
+      document.getElementById('heure').value = '';
+      document.getElementById('motif').value = '';
+    }
+  }
+</script>
+
+</body>
+</html>
